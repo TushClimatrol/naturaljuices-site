@@ -2140,7 +2140,10 @@ function cardSuccess(){
 }
 const TRACK_STEPS=[['paid','Order received'],['processing','Being packed'],['dispatched','Dispatched'],['delivered','Delivered']];
 function renderTrack(){
-  const last=KV.get('lastOrder')||{};
+  const last=Object.assign({}, KV.get('lastOrder')||{});
+  // Links in our emails look like #/track?order=NJ-10008&email=you@example.com — pre-fill and look up straight away.
+  const qs=new URLSearchParams(((location.hash||'').split('?')[1])||'');
+  if(qs.get('order')){ last.no=qs.get('order'); last.email=qs.get('email')||last.email||''; }
   show(`<section class="page"><div class="wrap" style="max-width:560px">
     <p class="crumbs"><a href="#/">Home</a> › <b>Track my order</b></p>
     <div class="section-head"><p class="eyebrow">Order tracking</p><h2>Where's my order?</h2></div>
@@ -2175,6 +2178,7 @@ function renderTrack(){
     }catch(e2){ err.textContent=e2.message; }
     btn.disabled=false; btn.textContent='Track order';
   });
+  if(qs.get('order')&&qs.get('email')) form.requestSubmit();
 }
 function snapshot(){
   return { items: cart.map(i=>{const p=byId(i.id);return {name:p.name,qty:i.qty,unit:unitPrice(i),pack:i.pack?i.pack[0]:null};}),
